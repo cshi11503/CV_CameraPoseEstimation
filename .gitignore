@@ -8,6 +8,7 @@ venv/
 
 # Dataset
 data/7scenes/
+data/frame_lists/
 
 # Pretrained model weights
 *.pth
