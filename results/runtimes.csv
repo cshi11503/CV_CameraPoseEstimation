@@ -1,1 +1,6 @@
 method,scene,stride,n,seconds,hardware
+vggt,chess,1,20,1.174,NVIDIA GeForce RTX 5090 (cuda)
+vggt,chess,2,20,1.206,NVIDIA GeForce RTX 5090 (cuda)
+vggt,chess,5,20,0.851,NVIDIA GeForce RTX 5090 (cuda)
+vggt,chess,10,20,0.842,NVIDIA GeForce RTX 5090 (cuda)
+vggt,chess,20,20,0.831,NVIDIA GeForce RTX 5090 (cuda)
