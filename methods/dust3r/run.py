@@ -4,8 +4,11 @@ Run from the repo root: python -m methods.dust3r.run [--strides 1 2] [--num-imag
 """
 
 import argparse
+import csv
 import os
+import platform
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -51,8 +54,34 @@ def scaled_intrinsics(camera, height, width):
     return focal, pp
 
 
+def cpu_name():
+    try:
+        with open("/proc/cpuinfo", "r", encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("model name"):
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or platform.machine()
+
+
+def record_runtime(path, row):
+    path = Path(path)
+    new_file = not path.is_file()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        if new_file:
+            writer.writerow(["method", "scene", "stride", "n", "seconds", "hardware"])
+        writer.writerow(row)
+
+
 def run_stride(d3, model, frames, camera, device):
-    """Camera-to-world 4x4 poses for one run's frames, keyed by dataset frame index."""
+    """Camera-to-world 4x4 poses keyed by dataset frame index, and the seconds they took.
+
+    The clock covers image loading through pose extraction; model loading is outside it.
+    """
+    start = time.perf_counter()
     imgs = d3.load_images([fr["image_path"] for fr in frames], size=IMAGE_SIZE, verbose=False)
     height, width = imgs[0]["true_shape"][0]
     pairs = d3.make_pairs(imgs, scene_graph="complete", prefilter=None, symmetrize=True)
@@ -67,12 +96,13 @@ def run_stride(d3, model, frames, camera, device):
     scene.preset_principal_point([np.array(pp)] * len(imgs))
     loss = scene.compute_global_alignment(init="mst", niter=300, schedule="cosine", lr=0.01)
     cam_to_world = scene.get_im_poses().detach().cpu().numpy()
+    seconds = time.perf_counter() - start
 
     focals = scene.get_focals().detach().cpu().numpy().ravel()
     pps = scene.get_principal_points().detach().cpu().numpy()
     print(f"  global alignment loss {float(loss):.5f}; focal {focals.min():.2f} to {focals.max():.2f} px; "
           f"principal point {pps.min(axis=0).round(2).tolist()} to {pps.max(axis=0).round(2).tolist()}")
-    return {fr["frame_index"]: T for fr, T in zip(frames, cam_to_world)}
+    return {fr["frame_index"]: T for fr, T in zip(frames, cam_to_world)}, seconds
 
 
 def parse_args(argv):
@@ -105,15 +135,18 @@ def main(argv=None):
     print(f"{MODEL_NAME}: {n_params / 1e6:.0f}M parameters on {args.device}, "
           f"{torch.get_num_threads()} threads")
 
+    dataset = config["dataset"]
+    hardware = f"{cpu_name()} ({args.device})"
     for stride in strides:
         frames = build_frame_list(config, stride)
         print(f"stride {stride}: frames {frames[0]['frame_index']} to {frames[-1]['frame_index']}")
-        poses = run_stride(d3, model, frames, config["camera"], args.device)
-        dataset = config["dataset"]
+        poses, seconds = run_stride(d3, model, frames, config["camera"], args.device)
         path = (Path(config["output"]["pose_directory"]) / "dust3r" /
                 run_filename("dust3r", dataset["scene"], dataset["sequence"], stride, len(frames)))
         write_tum(path, poses)
-        print(f"  wrote {len(poses)} poses to {path}")
+        record_runtime(Path(config["output"]["results_directory"]) / "runtimes.csv",
+                       ["dust3r", dataset["scene"], stride, len(frames), f"{seconds:.1f}", hardware])
+        print(f"  wrote {len(poses)} poses to {path} ({seconds:.1f} s)")
     return 0
 
 
