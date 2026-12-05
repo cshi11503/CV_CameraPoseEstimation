@@ -1,1 +1,2 @@
 method,scene,stride,n,seconds,hardware
+dust3r,chess,1,20,209.4,NVIDIA L4 (cuda)
