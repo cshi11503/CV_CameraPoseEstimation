@@ -65,6 +65,12 @@ def cpu_name():
     return platform.processor() or platform.machine()
 
 
+def hardware_name(device):
+    if device.startswith("cuda"):
+        return f"{torch.cuda.get_device_name(torch.device(device))} ({device})"
+    return f"{cpu_name()} ({device})"
+
+
 def record_runtime(path, row):
     path = Path(path)
     new_file = not path.is_file()
@@ -136,7 +142,7 @@ def main(argv=None):
           f"{torch.get_num_threads()} threads")
 
     dataset = config["dataset"]
-    hardware = f"{cpu_name()} ({args.device})"
+    hardware = hardware_name(args.device)
     for stride in strides:
         frames = build_frame_list(config, stride)
         print(f"stride {stride}: frames {frames[0]['frame_index']} to {frames[-1]['frame_index']}")
