@@ -1,3 +1,4 @@
 method,scene,stride,n,seconds,hardware
 dust3r,chess,1,20,209.4,NVIDIA L4 (cuda)
 dust3r,chess,2,20,211.4,NVIDIA L4 (cuda)
+dust3r,chess,5,20,212.4,NVIDIA L4 (cuda)
