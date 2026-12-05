@@ -49,29 +49,36 @@ def load_gt(sequence_dir, frames):
     return {f: np.loadtxt(sequence_dir / f"frame-{f:06d}.pose.txt").reshape(4, 4) for f in frames}
 
 
-def umeyama_sim3(src, dst):
-    """Return (s, R, t) minimizing the sum of |s R src_i + t - dst_i|^2 (Umeyama 1991)."""
-    src = np.asarray(src, dtype=float)
-    dst = np.asarray(dst, dtype=float)
-    if src.shape != dst.shape or src.ndim != 2 or src.shape[1] != 3:
-        raise ValueError(f"expected two (N, 3) arrays, got {src.shape} and {dst.shape}")
-    if len(src) < 3:
-        raise ValueError(f"Sim(3) needs at least 3 points, got {len(src)}")
+def align_sim3(est, gt):
+    """Return (s, R, t) mapping estimated camera-to-world poses onto ground truth.
 
-    mu_src, mu_dst = src.mean(axis=0), dst.mean(axis=0)
-    x, y = src - mu_src, dst - mu_dst
-    var_src = (x ** 2).sum() / len(src)
-    if var_src == 0:
-        raise ValueError("source points are all identical")
+    R is the rotation closest to every R_gt_i R_est_i^T (chordal mean); s and t then
+    minimize the sum of |s R c_est_i + t - c_gt_i|^2 over the camera centers c.
+    Both arguments are lists of 4x4 poses for the same frames.
+    """
+    if len(est) != len(gt):
+        raise ValueError(f"got {len(est)} estimated and {len(gt)} ground truth poses")
+    if len(est) < 3:
+        raise ValueError(f"Sim(3) needs at least 3 poses, got {len(est)}")
 
-    U, D, Vt = np.linalg.svd(y.T @ x / len(src))
-    # The sign flip keeps R a rotation when the best orthogonal fit is a reflection.
-    S = np.eye(3)
-    if np.linalg.det(U) * np.linalg.det(Vt) < 0:
-        S[2, 2] = -1
+    # Orientations fix R even when the centers span a few cm or a line, where a
+    # centers-only (Umeyama) fit leaves R nearly free.
+    M = sum(G[:3, :3] @ E[:3, :3].T for E, G in zip(est, gt))
+    U, _, Vt = np.linalg.svd(M)
+    S = np.diag([1.0, 1.0, np.sign(np.linalg.det(U @ Vt))])
     R = U @ S @ Vt
-    s = np.trace(np.diag(D) @ S) / var_src
-    t = mu_dst - s * R @ mu_src
+
+    c_est = np.stack([E[:3, 3] for E in est])
+    c_gt = np.stack([G[:3, 3] for G in gt])
+    mu_est, mu_gt = c_est.mean(axis=0), c_gt.mean(axis=0)
+    x = (c_est - mu_est) @ R.T
+    y = c_gt - mu_gt
+    if not (x ** 2).sum():
+        raise ValueError("estimated camera centers are all identical")
+    # A negative fit means the centers run against the orientations; s = 0 scores
+    # every center at the ground truth centroid instead of mirroring the trajectory.
+    s = max((x * y).sum() / (x ** 2).sum(), 0.0)
+    t = mu_gt - s * R @ mu_est
     return s, R, t
 
 

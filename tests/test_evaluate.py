@@ -60,6 +60,25 @@ def test_outliers_fail_the_thresholds():
     assert m["success_pct"] == pytest.approx(90.0)
 
 
+def test_rotation_error_on_a_short_trajectory_measures_the_method():
+    # Stride 1 on chess seq-01 spans under 3 cm; 2 degrees of per-frame noise must read as about 2.
+    rng = np.random.default_rng(4)
+    gt = {}
+    for i, f in enumerate(FRAMES):
+        T = np.eye(4)
+        T[:3, :3] = Rotation.from_euler("y", 0.3 * i, degrees=True).as_matrix()
+        T[:3, 3] = [0.0015 * i, 0.0003 * i, 0.5]
+        gt[f] = T
+    est = to_method_frame(gt)
+    for E in est.values():
+        axis = rng.normal(size=3)
+        E[:3, :3] = Rotation.from_rotvec(np.radians(2.0) * axis / np.linalg.norm(axis)).as_matrix() @ E[:3, :3]
+        E[:3, 3] += rng.normal(scale=0.003 / 0.3, size=3)
+
+    m = score_run(est, gt, FRAMES, 5.0, 5.0)
+    assert 1.0 < m["rot_median_deg"] < 3.0
+
+
 def test_fewer_than_three_frames_reports_recovery_only():
     gt = make_gt()
     est = {f: T for f, T in to_method_frame(gt).items() if f in (0, 1)}

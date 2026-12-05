@@ -3,11 +3,11 @@ import pytest
 from scipy.spatial.transform import Rotation
 
 from shared.pose_utils import (
+    align_sim3,
     load_gt,
     read_tum,
     rotation_error_deg,
     run_filename,
-    umeyama_sim3,
     write_tum,
 )
 
@@ -56,22 +56,45 @@ def test_load_gt_reads_the_7scenes_format(tmp_path):
     np.testing.assert_allclose(T[:3, 3], [-0.12323361, -1.1206967, -0.98870575])
 
 
-def test_umeyama_recovers_a_known_sim3():
+def apply_sim3(s, R, t, T):
+    """Ground truth pose for an estimate T under gt = (s, R, t) applied to est."""
+    G = np.eye(4)
+    G[:3, :3] = R @ T[:3, :3]
+    G[:3, 3] = s * R @ T[:3, 3] + t
+    return G
+
+
+def test_align_sim3_recovers_a_known_sim3():
     rng = np.random.default_rng(1)
-    src = rng.normal(size=(20, 3))
+    est = [random_pose(rng) for _ in range(20)]
     R = Rotation.random(random_state=rng).as_matrix()
     s, t = 2.5, np.array([1.0, -2.0, 0.5])
-    dst = s * src @ R.T + t
+    gt = [apply_sim3(s, R, t, E) for E in est]
 
-    s_hat, R_hat, t_hat = umeyama_sim3(src, dst)
+    s_hat, R_hat, t_hat = align_sim3(est, gt)
     assert s_hat == pytest.approx(s)
     np.testing.assert_allclose(R_hat, R, atol=1e-10)
     np.testing.assert_allclose(t_hat, t, atol=1e-10)
 
 
-def test_umeyama_rejects_fewer_than_three_points():
+def test_align_sim3_recovers_rotation_on_a_straight_trajectory():
+    # Collinear centers leave rotation about the line free for a centers-only fit.
+    rng = np.random.default_rng(2)
+    est = []
+    for i in range(20):
+        E = random_pose(rng)
+        E[:3, 3] = [0.01 * i, 0.0, 0.0]
+        est.append(E)
+    R = Rotation.random(random_state=rng).as_matrix()
+    gt = [apply_sim3(0.7, R, np.zeros(3), E) for E in est]
+
+    _, R_hat, _ = align_sim3(est, gt)
+    np.testing.assert_allclose(R_hat, R, atol=1e-10)
+
+
+def test_align_sim3_rejects_fewer_than_three_poses():
     with pytest.raises(ValueError, match="at least 3"):
-        umeyama_sim3(np.zeros((2, 3)), np.zeros((2, 3)))
+        align_sim3([np.eye(4)] * 2, [np.eye(4)] * 2)
 
 
 def test_rotation_error_deg():

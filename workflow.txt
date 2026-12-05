@@ -14,7 +14,7 @@ File name: <method>_chess_seq01_s<stride>_n20.txt
 Runtime: wall-clock seconds from images in to poses out, excluding model loading. Add a row to runtimes.csv (method, scene, stride, N, seconds, hardware).
 
 Scoring (one shared script)
-Sim(3) Umeyama alignment of estimated camera centers to ground truth, since DUSt3R and VGGT have no metric scale.
+Sim(3) alignment to ground truth, since DUSt3R and VGGT have no metric scale: rotation from the camera orientations, then scale and translation from the camera centers. Centers alone leave the rotation nearly free at strides 1 and 2, where 20 frames span under 3 cm or a near line.
 Translation error (cm) and rotation error (deg), median and mean.
 Recovery rate = registered frames / 20, plus the percentage of frames within 5 cm and 5°, since DUSt3R and VGGT always return all 20.
 

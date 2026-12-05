@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from shared.pose_utils import load_gt, read_tum, rotation_error_deg, umeyama_sim3
+from shared.pose_utils import align_sim3, load_gt, read_tum, rotation_error_deg
 
 RUN_NAME = re.compile(
     r"^(?P<method>[A-Za-z0-9]+)_(?P<scene>[A-Za-z0-9]+)_seq(?P<seq>\d+)"
@@ -32,14 +32,12 @@ def expected_frames(start, stride, n):
 
 
 def align(est, gt):
-    """Fit Sim(3) from estimated to ground truth camera centers over the registered frames.
+    """Fit Sim(3) from estimated to ground truth poses over the registered frames.
 
     Returns (frames, s, R, t). Raises ValueError below 3 frames.
     """
     frames = sorted(est)
-    c_est = np.stack([est[f][:3, 3] for f in frames])
-    c_gt = np.stack([gt[f][:3, 3] for f in frames])
-    s, R, t = umeyama_sim3(c_est, c_gt)
+    s, R, t = align_sim3([est[f] for f in frames], [gt[f] for f in frames])
     return frames, s, R, t
 
 
