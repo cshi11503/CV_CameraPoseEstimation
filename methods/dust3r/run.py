@@ -14,6 +14,7 @@ import torch
 import yaml
 
 from shared.build_frame_list import build_frame_list
+from shared.pose_utils import run_filename, write_tum
 
 MODEL_NAME = "naver/DUSt3R_ViTLarge_BaseDecoder_512_dpt"
 IMAGE_SIZE = 512
@@ -108,7 +109,11 @@ def main(argv=None):
         frames = build_frame_list(config, stride)
         print(f"stride {stride}: frames {frames[0]['frame_index']} to {frames[-1]['frame_index']}")
         poses = run_stride(d3, model, frames, config["camera"], args.device)
-        print(f"  {len(poses)} poses")
+        dataset = config["dataset"]
+        path = (Path(config["output"]["pose_directory"]) / "dust3r" /
+                run_filename("dust3r", dataset["scene"], dataset["sequence"], stride, len(frames)))
+        write_tum(path, poses)
+        print(f"  wrote {len(poses)} poses to {path}")
     return 0
 
 
