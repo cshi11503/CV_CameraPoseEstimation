@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import torch
 import yaml
 
@@ -28,21 +29,49 @@ def import_dust3r(root):
     if not (root / "croco" / "models" / "croco.py").is_file():
         sys.exit(f"{root}/croco is empty: run git -C {root} submodule update --init --recursive")
     sys.path.insert(0, str(root))
+    from dust3r.cloud_opt import GlobalAlignerMode, global_aligner
     from dust3r.image_pairs import make_pairs
     from dust3r.inference import inference
     from dust3r.model import AsymmetricCroCo3DStereo
     from dust3r.utils.image import load_images
     return SimpleNamespace(model_class=AsymmetricCroCo3DStereo, load_images=load_images,
-                           make_pairs=make_pairs, inference=inference)
+                           make_pairs=make_pairs, inference=inference,
+                           global_aligner=global_aligner, aligner_mode=GlobalAlignerMode)
 
 
-def run_stride(d3, model, frames, device):
-    """Pairwise DUSt3R predictions for one run's frames."""
+def scaled_intrinsics(camera, height, width):
+    """The config's intrinsics mapped onto DUSt3R's resized, center-cropped input of height x width."""
+    if camera["fx"] != camera["fy"]:
+        sys.exit("DUSt3R takes one focal length, but the config's fx and fy differ")
+    scale = IMAGE_SIZE / max(camera["width"], camera["height"])
+    resized_w, resized_h = round(camera["width"] * scale), round(camera["height"] * scale)
+    focal = camera["fx"] * scale
+    pp = (camera["cx"] * scale - (resized_w - width) / 2, camera["cy"] * scale - (resized_h - height) / 2)
+    return focal, pp
+
+
+def run_stride(d3, model, frames, camera, device):
+    """Camera-to-world 4x4 poses for one run's frames, keyed by dataset frame index."""
     imgs = d3.load_images([fr["image_path"] for fr in frames], size=IMAGE_SIZE, verbose=False)
     height, width = imgs[0]["true_shape"][0]
     pairs = d3.make_pairs(imgs, scene_graph="complete", prefilter=None, symmetrize=True)
     print(f"  {len(imgs)} images at {width}x{height}, {len(pairs)} pairs")
-    return d3.inference(pairs, model, device, batch_size=1, verbose=True)
+    output = d3.inference(pairs, model, device, batch_size=1, verbose=True)
+
+    # optimize_pp=True only so preset_principal_point may set it; the preset then freezes it.
+    scene = d3.global_aligner(output, device=device, mode=d3.aligner_mode.PointCloudOptimizer,
+                              optimize_pp=True, verbose=False)
+    focal, pp = scaled_intrinsics(camera, height, width)
+    scene.preset_focal([focal] * len(imgs))
+    scene.preset_principal_point([np.array(pp)] * len(imgs))
+    loss = scene.compute_global_alignment(init="mst", niter=300, schedule="cosine", lr=0.01)
+    cam_to_world = scene.get_im_poses().detach().cpu().numpy()
+
+    focals = scene.get_focals().detach().cpu().numpy().ravel()
+    pps = scene.get_principal_points().detach().cpu().numpy()
+    print(f"  global alignment loss {float(loss):.5f}; focal {focals.min():.2f} to {focals.max():.2f} px; "
+          f"principal point {pps.min(axis=0).round(2).tolist()} to {pps.max(axis=0).round(2).tolist()}")
+    return {fr["frame_index"]: T for fr, T in zip(frames, cam_to_world)}
 
 
 def parse_args(argv):
@@ -78,7 +107,8 @@ def main(argv=None):
     for stride in strides:
         frames = build_frame_list(config, stride)
         print(f"stride {stride}: frames {frames[0]['frame_index']} to {frames[-1]['frame_index']}")
-        run_stride(d3, model, frames, args.device)
+        poses = run_stride(d3, model, frames, config["camera"], args.device)
+        print(f"  {len(poses)} poses")
     return 0
 
 
