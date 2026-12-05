@@ -1,0 +1,31 @@
+# Shared experiment parameters for the view-sparsity study.
+# Every method (COLMAP, OpenMVG, VGGT, DUSt3R) reads this file so that
+# all of them receive identical image subsets.
+
+dataset:
+  name: 7scenes
+  root: data/7scenes          # expects data/7scenes/chess/seq-01/frame-000000.color.png
+  scene: chess
+  sequence: seq-01
+  num_frames_in_sequence: 1000
+
+sampling:
+  start_frame: 0
+  num_images: 20
+  strides: [1, 2, 5, 10, 20]
+
+# 7-Scenes RGB intrinsics (Kinect v1 defaults used by the dataset authors).
+# Methods that accept known intrinsics should use these; methods that
+# estimate their own may ignore them.
+camera:
+  model: PINHOLE
+  width: 640
+  height: 480
+  fx: 585.0
+  fy: 585.0
+  cx: 320.0
+  cy: 240.0
+
+paths:
+  outputs: outputs
+  results: results
