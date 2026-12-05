@@ -3,7 +3,7 @@ Final Project for Computer Vision
 
 # Camera Pose Estimation under View Sparsity
 
-EN.601.661 Computer Vision — Course Project
+EN.601.661 Computer Vision: Course Project
 
 ## Objective
 
@@ -28,11 +28,12 @@ Initial experiment:
 ## Project Organization
 
 - `configs/`: Shared experiment parameters
-- `data/`: Local datasets (not committed)
+- `data/`: Local datasets (not committed); download steps in [data/README.md](data/README.md)
 - `methods/`: Independent method implementations
-- `shared/`: Sampling and evaluation utilities
-- `outputs/`: Generated camera poses
-- `results/`: Evaluation tables and runtimes
+- `shared/`: Sampling, scoring and plotting scripts
+- `tests/`: Tests for `shared/`
+- `outputs/`: Camera poses, one folder per method (only `*.txt` is committed)
+- `results/`: Runtimes, metrics, figures and Table 1
 
 ## Required Pose Output
 
@@ -51,12 +52,38 @@ Requirements:
 
 ## Evaluation
 
-- Sim(3) alignment
+- Sim(3) alignment: rotation from the camera orientations, scale and translation from the camera centers (see `workflow.txt`)
 - Translation error (cm)
 - Rotation error (degrees)
 - Pose recovery rate
 - Pose success rate (5 cm and 5 degrees)
 - Runtime (seconds)
+
+## Setup
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Then download the data as in [data/README.md](data/README.md).
+
+## Scoring
+
+Run from the repo root.
+
+1. Put each run's pose file in `outputs/<method>/`.
+2. Append one row per run to `results/runtimes.csv`: `method,scene,stride,n,seconds,hardware`.
+3. Score every pose file and write `results/metrics.csv`:
+   ```bash
+   python -m shared.evaluate
+   ```
+   `--methods dust3r vggt` scores only those methods.
+4. Write Figures 1 to 4, one trajectory plot per method and Table 1 (`results/table1.csv`, `results/table1.tex`):
+   ```bash
+   python -m shared.plot_results
+   ```
+
+Tests: `python -m pytest`.
 
 ## Collaboration
 
@@ -65,5 +92,5 @@ Submit changes to main using pull requests.
 
 ## Status
 
-Project infrastructure under development.
-Method implementations and evaluation scripts are pending.
+Sampling, scoring and plotting are in `shared/`.
+Each method's runner arrives from its own branch.
