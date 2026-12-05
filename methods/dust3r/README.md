@@ -30,3 +30,21 @@ Each run writes `outputs/dust3r/dust3r_<scene>_<seq>_s<stride>_n<N>.txt` and app
 Settings: 512 px input (640x480 becomes 512x384, no crop); a complete scene graph, symmetrized; global alignment from a minimum spanning tree, 300 cosine-schedule iterations at learning rate 0.01; focal length and principal point fixed to the config's values scaled by 0.8 (420 px, (256, 192)).
 
 On a machine without CUDA, CroCo prints "cannot find cuda-compiled version of RoPE2D, using a slow pytorch version instead". The poses are the same; only the runtime grows.
+
+## Results
+
+Chess seq-01, 20 images per run, one process per stride on a Colab NVIDIA L4 (PyTorch 2.14.1, CUDA 13.0), with DUSt3R at commit `4c24a6e` (CroCo `d7de070`). The whole sweep took about 19 minutes. Scored by `shared.evaluate`; every value is in `results/metrics.csv`, and figures are in `results/figures/`.
+
+| Stride | Translation, median (cm) | Rotation, median (°) | Recovery (%) | Within 5 cm and 5° (%) | Runtime (s) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 0.53 | 0.31 | 100 | 100 | 209.4 |
+| 2 | 1.50 | 0.25 | 100 | 100 | 211.4 |
+| 5 | 1.56 | 0.46 | 100 | 100 | 212.4 |
+| 10 | 2.56 | 0.79 | 100 | 100 | 212.1 |
+| 20 | 3.57 | 1.30 | 100 | 75 | 213.4 |
+
+- Every run registers all 20 frames, and both errors grow with stride.
+- The five frames that miss at stride 20 are the trajectory's ends (frames 0 and 320 to 380). All five miss on translation (5.5 to 7.9 cm); their rotation errors stay under 2.2°.
+- Runtime does not depend on stride: the complete graph is 380 pairs at every stride, so stride changes what the images show, not how much work there is.
+- Stride 1 spans under 3 cm, so its translation error says little: the fitted Sim(3) scale can shrink a noisy estimate toward the ground truth centroid, which `traj_dust3r` shows.
+- The same stride 1 run on the laptop CPU (Intel i5-1335U) took 6,252.8 s, 30 times the L4, and agreed with the L4 run to 0.06° per camera and 0.4% in scale, with the same 0.53 cm median.
