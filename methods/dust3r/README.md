@@ -38,14 +38,14 @@ On a machine without CUDA, CroCo prints "cannot find cuda-compiled version of Ro
 1. Open the notebook in Colab: `https://colab.research.google.com/github/cshi11503/CV_CameraPoseEstimation/blob/feature/colab/methods/dust3r/dust3r_colab.ipynb`.
 2. Runtime > Change runtime type: L4 GPU, High-RAM on.
 3. In the first cell, set `BRANCH` (the branch to run) and `STRIDES`. Runtime > Run all. The chess download is 3.1 GB, and on an L4 each stride takes about 3.5 minutes.
-4. The last cell downloads `dust3r_colab_results.zip`: pose files, `results/runtimes.csv`, `results/metrics.csv`, a log per stride and `environment.txt`. From the repo root, extract the pose files and results, leaving the logs in the zip:
+4. The last cell downloads `dust3r_colab_results.zip`: pose files, `results/runtimes_dust3r.csv`, `results/metrics_dust3r.csv`, a log per stride and `environment.txt`. From the repo root, extract the pose files and results, leaving the logs in the zip:
    ```bash
    unzip -o dust3r_colab_results.zip 'outputs/*' 'results/*'
    ```
 
 The sweep cell removes only the pose files and runtime rows of the strides it reruns, so the zip keeps the other strides' committed rows.
 
-To reuse the notebook for another method, change three cells: section 3 (clone the method's code, if it lives outside this repo), section 4 (its packages) and section 6 (`python -m methods.<method>.run` in place of `methods.dust3r.run`, and `outputs/<method>/` in the cleanup). In section 8, zip `outputs/<method>/*.txt`. The GPU check, the clone of this repo, the data download and the scoring stay as they are.
+To reuse the notebook for another method, change these cells: section 3 (clone the method's code, if it lives outside this repo), section 4 (its packages), section 6 (`python -m methods.<method>.run` in place of `methods.dust3r.run`, and `outputs/<method>/` and `results/runtimes_<method>.csv` in the cleanup), section 7 (`--methods <method>`) and section 8 (zip `outputs/<method>/*.txt`, `results/runtimes_<method>.csv` and `results/metrics_<method>.csv`). The GPU check, the clone of this repo and the data download stay as they are.
 
 ## Results
 
