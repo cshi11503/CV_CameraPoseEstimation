@@ -1,6 +1,8 @@
 method,scene,sequence,stride,n,registered,trans_mean_cm,trans_median_cm,rot_mean_deg,rot_median_deg,recovery_pct,success_pct,seconds,hardware
 vggt,chess,seq-01,1,20,20,0.373,0.295,0.097,0.078,100.000,100.000,8.667,Tesla T4 (cuda)
-vggt,chess,seq-01,2,20,20,0.764,0.662,0.244,0.211,100.000,100.000,8.390,Tesla T4 (cuda)
+vggt,chess,seq-01,2,20,20,0.764,0.662,0.244,0.211,100.000,100.000,8.39,Tesla T4 (cuda)
 vggt,chess,seq-01,5,20,20,2.004,2.136,0.801,0.872,100.000,100.000,7.071,Tesla T4 (cuda)
 vggt,chess,seq-01,10,20,20,2.267,2.161,0.983,1.010,100.000,95.000,7.137,Tesla T4 (cuda)
 vggt,chess,seq-01,20,20,20,4.497,4.031,1.379,1.339,100.000,70.000,7.199,Tesla T4 (cuda)
+vggt,chess,seq-01,30,20,20,4.565,4.411,1.410,1.302,100.000,65.000,8.456,Tesla T4 (cuda)
+vggt,chess,seq-01,40,20,20,4.482,4.471,1.489,1.393,100.000,70.000,7.041,Tesla T4 (cuda)
