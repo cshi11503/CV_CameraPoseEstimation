@@ -1,0 +1,6 @@
+method,stride,status,num_input,num_registered,recovery_rate,trans_median_cm,trans_mean_cm,rot_median_deg,rot_mean_deg,num_success,success_rate,runtime_s,scale,align,near_linear
+colmap,1,too_few_to_align,20,0,0.000,,,,,0,0.000,68.904,,umeyama,
+colmap,2,too_few_to_align,20,0,0.000,,,,,0,0.000,59.895,,umeyama,
+colmap,5,ok,20,20,1.000,0.733,0.829,9.184,9.338,0,0.000,40.740,0.071,umeyama,False
+colmap,10,ok,20,20,1.000,1.582,1.605,8.934,8.943,0,0.000,21.741,0.146,umeyama,True
+colmap,20,ok,20,20,1.000,2.617,2.624,2.672,2.770,18,0.900,17.421,0.194,umeyama,False

@@ -1,0 +1,6 @@
+method,scene,sequence,stride,status,num_input,num_registered,recovery_rate,num_models,runtime_s,features_s,matching_s,mapping_s,pose_file,error
+colmap,chess,seq-01,1,ok,20,0,0.000,0,68.904,8.527,22.270,38.107,outputs/colmap/colmap_chess_seq01_s1_n20.txt,
+colmap,chess,seq-01,2,ok,20,0,0.000,0,59.895,10.125,17.927,31.843,outputs/colmap/colmap_chess_seq01_s2_n20.txt,
+colmap,chess,seq-01,5,ok,20,20,1.000,1,40.740,9.415,11.116,20.209,outputs/colmap/colmap_chess_seq01_s5_n20.txt,
+colmap,chess,seq-01,10,ok,20,20,1.000,1,21.741,7.073,9.143,5.525,outputs/colmap/colmap_chess_seq01_s10_n20.txt,
+colmap,chess,seq-01,20,ok,20,20,1.000,1,17.421,8.878,5.522,3.022,outputs/colmap/colmap_chess_seq01_s20_n20.txt,
