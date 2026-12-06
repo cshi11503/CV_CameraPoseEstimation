@@ -1,0 +1,6 @@
+method,scene,sequence,stride,n,registered,trans_mean_cm,trans_median_cm,rot_mean_deg,rot_median_deg,recovery_pct,success_pct,seconds,hardware
+openmvg,chess,seq-01,1,20,0,nan,nan,nan,nan,0.000,0.000,30.543813,Colab CPU: Intel(R) Xeon(R) CPU @ 2.20GHz
+openmvg,chess,seq-01,2,20,20,0.543,0.546,0.198,0.181,100.000,100.000,25.289359,Colab CPU: Intel(R) Xeon(R) CPU @ 2.20GHz
+openmvg,chess,seq-01,5,20,20,2.350,2.495,0.753,0.804,100.000,100.000,17.271332,Colab CPU: Intel(R) Xeon(R) CPU @ 2.20GHz
+openmvg,chess,seq-01,10,20,20,2.562,2.039,0.896,0.904,100.000,95.000,14.602970,Colab CPU: Intel(R) Xeon(R) CPU @ 2.20GHz
+openmvg,chess,seq-01,20,20,20,3.904,3.307,1.322,1.289,100.000,75.000,14.046248,Colab CPU: Intel(R) Xeon(R) CPU @ 2.20GHz

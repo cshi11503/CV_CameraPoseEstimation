@@ -1,0 +1,6 @@
+method,stride,trans_mean_cm,trans_median_cm,rot_mean_deg,rot_median_deg,recovery_pct,success_pct,seconds
+OpenMVG,1,n/a,n/a,n/a,n/a,0,0,30.5
+OpenMVG,2,0.54,0.55,0.20,0.18,100,100,25.3
+OpenMVG,5,2.35,2.50,0.75,0.80,100,100,17.3
+OpenMVG,10,2.56,2.04,0.90,0.90,100,95,14.6
+OpenMVG,20,3.90,3.31,1.32,1.29,100,75,14.0

@@ -1,0 +1,6 @@
+stride,input_images,registered,points,recovery_rate,runtime_seconds,mean_translation_cm,median_translation_cm,mean_rotation_deg,median_rotation_deg,mean_relative_rotation_deg,accurate_pose_percentage
+1,20,0,0,0.0,25.642,,,,,,0.0
+2,20,20,78,100.0,22.346,0.527,0.468,18.904,18.933,0.454,0.0
+5,20,20,508,100.0,14.898,0.727,0.666,11.474,11.326,1.208,0.0
+10,20,20,718,100.0,12.747,1.495,1.532,8.520,8.536,1.964,0.0
+20,20,20,834,100.0,12.383,3.321,2.962,2.557,2.599,2.262,90.0

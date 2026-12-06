@@ -18,10 +18,14 @@ data/7scenes/
 # Large generated artifacts
 outputs/*
 !outputs/.gitkeep
+!outputs/openmvg/
+outputs/openmvg/*
+!outputs/openmvg/openmvg_*_seq*_s*_n*.txt
 
 # Intermediate reconstruction files
 *.bin
 *.ply
+/.openmvg-runs/
 
 # Local environment
 .env

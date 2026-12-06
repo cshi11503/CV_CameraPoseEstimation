@@ -1,0 +1,74 @@
+Stride 5 pose preview
+Output shape: (20, 8)
+Frame indices: [ 0  5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95]
+
+First three poses:
+[[ 0.00000000e+00  2.37319300e-03  8.90021800e-03 -2.19127300e-03
+   4.03675000e-04 -5.13400000e-05 -2.50005000e-04  9.99999886e-01]
+ [ 5.00000000e+00  4.71641900e-03  6.49569100e-03 -1.84752100e-03
+  -3.47853000e-04  1.34799300e-03  3.02356800e-03  9.99994460e-01]
+ [ 1.00000000e+01  2.14124600e-03  8.47802600e-03 -1.25706400e-03
+  -2.06908300e-03  1.04273700e-03 -8.01036000e-04  9.99996995e-01]]
+
+Quaternion norms:
+[1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1. 1.]
+
+Reconstruction sweep
+Running stride 1...
+Registered: 0/20
+3D points: 0
+Recovery: 0.0%
+Runtime: 25.64 s
+
+Running stride 2...
+Registered: 20/20
+3D points: 78
+Recovery: 100.0%
+Runtime: 22.35 s
+
+Running stride 5...
+Registered: 20/20
+3D points: 508
+Recovery: 100.0%
+Runtime: 14.90 s
+
+Running stride 10...
+Registered: 20/20
+3D points: 718
+Recovery: 100.0%
+Runtime: 12.75 s
+
+Running stride 20...
+Registered: 20/20
+3D points: 834
+Recovery: 100.0%
+Runtime: 12.38 s
+
+Original pose file listing
+total 16K
+-rw-r--r-- 1 root root 1.8K Dec  5 15:43 openmvg_chess_seq01_s10_n20.txt
+-rw-r--r-- 1 root root    0 Dec  5 15:42 openmvg_chess_seq01_s1_n20.txt
+-rw-r--r-- 1 root root 1.8K Dec  5 15:43 openmvg_chess_seq01_s20_n20.txt
+-rw-r--r-- 1 root root 1.8K Dec  5 15:42 openmvg_chess_seq01_s2_n20.txt
+-rw-r--r-- 1 root root 1.8K Dec  5 15:43 openmvg_chess_seq01_s5_n20.txt
+
+Stride 5 alignment
+Scale factor: 1.5327431844469466
+Alignment rotation:
+ [[ 0.98375506 -0.17618764 -0.03440783]
+ [ 0.17914369  0.97585085  0.12499066]
+ [ 0.0115551  -0.12912414  0.99156111]]
+Alignment translation: [-0.13072664 -1.15225148 -1.02351473]
+
+Stride 5 absolute errors
+Mean translation error: 0.727 cm
+Median translation error: 0.666 cm
+Mean rotation error: 11.474 deg
+Median rotation error: 11.326 deg
+Accurate poses: 0/20
+Accurate pose percentage: 0.0%
+
+Stride 5 rotation diagnostic
+Mean absolute rotation error: 11.473798368093805
+Mean relative rotation error: 1.2080663339093485
+Max relative rotation error: 2.3823204575770296

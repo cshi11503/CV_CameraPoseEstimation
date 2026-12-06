@@ -1,0 +1,22 @@
+{
+  "run": "fresh OpenMVG rerun",
+  "status": "complete",
+  "openmvg_commit": "01193a245ee3c36458e650b1cf4402caad8983ef",
+  "checked_at_utc": "2026-12-06T14:10:05.820905+00:00",
+  "hardware": "Colab CPU: Intel(R) Xeon(R) CPU @ 2.20GHz",
+  "strides": [
+    1,
+    2,
+    5,
+    10,
+    20
+  ],
+  "runtime_rows_present": [
+    1,
+    2,
+    5,
+    10,
+    20
+  ],
+  "scoring": "team shared scorer"
+}
