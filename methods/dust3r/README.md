@@ -31,6 +31,22 @@ Settings: 512 px input (640x480 becomes 512x384, no crop); a complete scene grap
 
 On a machine without CUDA, CroCo prints "cannot find cuda-compiled version of RoPE2D, using a slow pytorch version instead". The poses are the same; only the runtime grows.
 
+## Run on Colab
+
+[`dust3r_colab.ipynb`](dust3r_colab.ipynb) runs the sweep on a Colab GPU with the same steps that made the results below: it clones this repo and DUSt3R, downloads chess seq-01, runs one process per stride, scores the runs and downloads a zip.
+
+1. Open the notebook in Colab: `https://colab.research.google.com/github/cshi11503/CV_CameraPoseEstimation/blob/feature/colab/methods/dust3r/dust3r_colab.ipynb`.
+2. Runtime > Change runtime type: L4 GPU, High-RAM on.
+3. In the first cell, set `BRANCH` (the branch to run) and `STRIDES`. Runtime > Run all. The chess download is 3.1 GB, and on an L4 each stride takes about 3.5 minutes.
+4. The last cell downloads `dust3r_colab_results.zip`: pose files, `results/runtimes.csv`, `results/metrics.csv`, a log per stride and `environment.txt`. From the repo root, extract the pose files and results, leaving the logs in the zip:
+   ```bash
+   unzip -o dust3r_colab_results.zip 'outputs/*' 'results/*'
+   ```
+
+The sweep cell removes only the pose files and runtime rows of the strides it reruns, so the zip keeps the other strides' committed rows.
+
+To reuse the notebook for another method, change three cells: section 3 (clone the method's code, if it lives outside this repo), section 4 (its packages) and section 6 (`python -m methods.<method>.run` in place of `methods.dust3r.run`, and `outputs/<method>/` in the cleanup). In section 8, zip `outputs/<method>/*.txt`. The GPU check, the clone of this repo, the data download and the scoring stay as they are.
+
 ## Results
 
 Chess seq-01, 20 images per run, one process per stride on a Colab NVIDIA L4 (PyTorch 2.14.1, CUDA 13.0), with DUSt3R at commit `4c24a6e` (CroCo `d7de070`). Strides 1 to 20 ran in one session, about 19 minutes in all; strides 30 and 40 ran in a later L4 session with the same software. Scored by `shared.evaluate`; every value is in `results/metrics_dust3r.csv`, and figures are in `results/figures/`.
