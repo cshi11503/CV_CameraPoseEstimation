@@ -49,14 +49,19 @@ def extract_features(database_path: Path, image_dir: Path, cam: dict) -> None:
     reader = pycolmap.ImageReaderOptions()
     reader.camera_model = cam["model"]
     reader.camera_params = ",".join(str(cam[k]) for k in ("fx", "fy", "cx", "cy"))
-    pycolmap.extract_features(
-        str(database_path),
-        str(image_dir),
+    kwargs = dict(
         camera_mode=pycolmap.CameraMode.SINGLE,   # all frames share one Kinect camera
-        camera_model=cam["model"],
         reader_options=reader,
         device=pycolmap.Device.auto,              # GPU SIFT if this build has CUDA
     )
+    try:
+        # pycolmap < 3.13: a separate camera_model argument overrides reader_options,
+        # so it must be passed or COLMAP silently uses SIMPLE_RADIAL.
+        pycolmap.extract_features(str(database_path), str(image_dir),
+                                  camera_model=cam["model"], **kwargs)
+    except TypeError:
+        # pycolmap >= 3.13: camera_model was removed; reader_options carries it.
+        pycolmap.extract_features(str(database_path), str(image_dir), **kwargs)
 
 
 def match_features(database_path: Path) -> None:
@@ -86,7 +91,12 @@ def run_mapping(database_path: Path, image_dir: Path, sparse_dir: Path) -> dict:
 def registered_images(rec) -> list:
     if hasattr(rec, "reg_image_ids"):
         return [rec.images[i] for i in rec.reg_image_ids()]
-    return [im for im in rec.images.values() if getattr(im, "registered", True)]
+    images = list(rec.images.values())
+    for attr in ("has_pose", "registered"):       # name differs across versions
+        if images and hasattr(images[0], attr):
+            flag = lambda im: getattr(im, attr)() if callable(getattr(im, attr)) else getattr(im, attr)
+            return [im for im in images if flag(im)]
+    return images
 
 
 def cam_to_world(image) -> np.ndarray:
