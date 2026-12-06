@@ -11,6 +11,12 @@ camera-pose-estimation/
 ├── data/
 │   └── README.md
 │
+├── merge_guides/
+│   ├── README.md
+│   ├── VGGT.md
+│   ├── OpenMVG.md
+│   └── COLMAP.md
+│
 ├── methods/
 │   ├── colmap/
 │   │   └── run.py
@@ -22,7 +28,8 @@ camera-pose-estimation/
 │   │   └── run.py
 │   │
 │   └── dust3r/
-│       └── run.py
+│       ├── run.py
+│       └── dust3r_colab.ipynb
 │
 ├── shared/
 │   ├── build_frame_list.py
