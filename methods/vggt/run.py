@@ -57,7 +57,12 @@ def run_stride(model, frames, device):
 
         with torch.autocast(
             device_type="cuda",
-            dtype=torch.bfloat16
+            #dtype=torch.bfloat16
+            dtype=(
+                torch.bfloat16
+                if torch.cuda.get_device_capability(device)[0] >= 8
+                else torch.float16
+)
         ):
             aggregated_tokens, ps_idx = model.aggregator(images)
 
