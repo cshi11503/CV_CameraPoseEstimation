@@ -1,4 +1,4 @@
-"""Figures 1 to 4, trajectory plots and Table 1 from results/metrics.csv.
+"""Figures 1 to 4, trajectory plots and Table 1 from every results/metrics_<method>.csv.
 
 Run from the repo root after shared.evaluate: python -m shared.plot_results [--config ...]
 Uses the rows for the config's scene, sequence and image count. Writes to results/.
@@ -188,14 +188,16 @@ def main(argv=None):
     dataset, sampling, evaluation = config["dataset"], config["sampling"], config["evaluation"]
     results_dir = Path(config["output"]["results_directory"])
     pose_dir = Path(config["output"]["pose_directory"])
-    metrics_path = results_dir / "metrics.csv"
-    if not metrics_path.is_file():
-        print(f"{metrics_path} not found; run python -m shared.evaluate first")
+    metrics_paths = sorted(results_dir.glob("metrics_*.csv"))
+    if not metrics_paths:
+        print(f"no metrics_<method>.csv in {results_dir}; run python -m shared.evaluate first")
         return 1
 
-    rows = read_metrics(metrics_path, dataset["scene"], dataset["sequence"], sampling["num_images"])
+    rows = [row for path in metrics_paths
+            for row in read_metrics(path, dataset["scene"], dataset["sequence"], sampling["num_images"])]
     if not rows:
-        print(f"no rows for {dataset['scene']} {dataset['sequence']} n={sampling['num_images']} in {metrics_path}")
+        print(f"no rows for {dataset['scene']} {dataset['sequence']} n={sampling['num_images']} "
+              f"in {results_dir}/metrics_*.csv")
         return 1
 
     strides = sampling["strides"]

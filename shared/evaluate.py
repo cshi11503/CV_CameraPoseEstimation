@@ -1,7 +1,8 @@
 """Score every pose file under outputs/ against 7-Scenes ground truth.
 
 Run from the repo root: python -m shared.evaluate [--config ...] [--methods ...]
-Writes results/metrics.csv holding exactly the runs scored in this call.
+Reads results/runtimes_<method>.csv and writes results/metrics_<method>.csv for each method
+scored, holding exactly that method's runs from this call.
 """
 
 import argparse
@@ -137,7 +138,8 @@ def main(argv=None):
         print(f"no pose files under {pose_dir}/")
         return 0
 
-    runtimes = load_runtimes(results_dir / "runtimes.csv")
+    methods = sorted({match["method"] for _, match in runs})
+    runtimes = {m: load_runtimes(results_dir / f"runtimes_{m}.csv") for m in methods}
     rows = []
     for path, match in runs:
         stride, n = int(match["stride"]), int(match["n"])
@@ -145,7 +147,8 @@ def main(argv=None):
         expected = expected_frames(start, stride, n)
         gt = load_gt(root / match["scene"] / sequence, expected)
         metrics = score_run(read_tum(path), gt, expected, trans_thresh, rot_thresh)
-        seconds, hardware = runtimes.get((match["method"], match["scene"], stride, n), ("", ""))
+        method = match["method"]
+        seconds, hardware = runtimes[method].get((method, match["scene"], stride, n), ("", ""))
         rows.append({
             "method": match["method"], "scene": match["scene"], "sequence": sequence,
             "stride": stride, **metrics, "seconds": seconds, "hardware": hardware,
@@ -153,13 +156,15 @@ def main(argv=None):
 
     rows.sort(key=lambda r: (r["method"], r["scene"], r["sequence"], r["n"], r["stride"]))
     results_dir.mkdir(parents=True, exist_ok=True)
-    with open(results_dir / "metrics.csv", "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=METRIC_FIELDS)
-        writer.writeheader()
-        writer.writerows({k: format_value(r[k]) for k in METRIC_FIELDS} for r in rows)
-
     print_table(rows)
-    print(f"wrote {results_dir / 'metrics.csv'}")
+    for method in methods:
+        path = results_dir / f"metrics_{method}.csv"
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=METRIC_FIELDS)
+            writer.writeheader()
+            writer.writerows({k: format_value(r[k]) for k in METRIC_FIELDS}
+                             for r in rows if r["method"] == method)
+        print(f"wrote {path}")
     return 0
 
 

@@ -11,7 +11,7 @@ Output (one file per run)
 TUM text: frame_index tx ty tz qx qy qz qw, camera-to-world, any scale.
 Leave out frames your method fails to register.
 File name: <method>_chess_seq01_s<stride>_n20.txt
-Runtime: wall-clock seconds from images in to poses out, excluding model loading. Add a row to runtimes.csv (method, scene, stride, N, seconds, hardware).
+Runtime: wall-clock seconds from images in to poses out, excluding model loading. Add a row to runtimes_<method>.csv (method, scene, stride, N, seconds, hardware).
 
 Scoring (one shared script)
 Sim(3) alignment to ground truth, since DUSt3R and VGGT have no metric scale: rotation from the camera orientations, then scale and translation from the camera centers. Centers alone leave the rotation nearly free at strides 1 and 2, where 20 frames span under 3 cm or a near line.
@@ -20,5 +20,5 @@ Recovery rate = registered frames / 20, plus the percentage of frames within 5 c
 
 
 Logistics
-Pose files and runtimes.csv go in the shared folder.
+Pose files and runtimes_<method>.csv go in the shared folder.
 Two scripts to be written: the frame-list builder and the shared scoring script.

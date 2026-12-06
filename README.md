@@ -72,13 +72,13 @@ Then download the data as in [data/README.md](data/README.md).
 Run from the repo root.
 
 1. Put each run's pose file in `outputs/<method>/`.
-2. Append one row per run to `results/runtimes.csv`: `method,scene,stride,n,seconds,hardware`.
-3. Score every pose file and write `results/metrics.csv`:
+2. Append one row per run to `results/runtimes_<method>.csv`: `method,scene,stride,n,seconds,hardware`.
+3. Score every pose file and write one `results/metrics_<method>.csv` per method:
    ```bash
    python -m shared.evaluate
    ```
    `--methods dust3r vggt` scores only those methods.
-4. Write Figures 1 to 4, one trajectory plot per method and Table 1 (`results/table1.csv`, `results/table1.tex`):
+4. Write Figures 1 to 4, one trajectory plot per method and Table 1 (`results/table1.csv`, `results/table1.tex`) from every `results/metrics_<method>.csv`:
    ```bash
    python -m shared.plot_results
    ```

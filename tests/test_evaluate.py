@@ -120,12 +120,12 @@ def test_main_scores_a_pose_file_end_to_end(tmp_path, capsys):
     write_tum(tmp_path / "outputs" / "fake" / run_filename("fake", "chess", "seq-01", 1, 20),
               to_method_frame(gt))
     (tmp_path / "results").mkdir()
-    (tmp_path / "results" / "runtimes.csv").write_text(
+    (tmp_path / "results" / "runtimes_fake.csv").write_text(
         "method,scene,stride,n,seconds,hardware\nfake,chess,1,20,12.5,test CPU\n"
     )
 
     assert main(["--config", str(write_config(tmp_path))]) == 0
-    with open(tmp_path / "results" / "metrics.csv", newline="") as f:
+    with open(tmp_path / "results" / "metrics_fake.csv", newline="") as f:
         rows = list(csv.DictReader(f))
     assert len(rows) == 1
     row = rows[0]
@@ -139,4 +139,4 @@ def test_main_scores_a_pose_file_end_to_end(tmp_path, capsys):
 def test_main_with_no_pose_files_exits_cleanly(tmp_path, capsys):
     assert main(["--config", str(write_config(tmp_path))]) == 0
     assert "no pose files" in capsys.readouterr().out
-    assert not (tmp_path / "results" / "metrics.csv").exists()
+    assert not list((tmp_path / "results").glob("metrics_*.csv"))

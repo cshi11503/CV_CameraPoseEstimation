@@ -46,6 +46,8 @@ def test_writes_every_figure_and_table(tmp_path):
     config_path.write_text(yaml.safe_dump(config))
 
     assert evaluate.main(["--config", str(config_path)]) == 0
+    assert sorted(p.name for p in (tmp_path / "results").glob("metrics_*.csv")) == [
+        "metrics_colmap.csv", "metrics_dust3r.csv"]
     assert plot_results.main(["--config", str(config_path)]) == 0
 
     figures = tmp_path / "results" / "figures"

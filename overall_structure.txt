@@ -42,8 +42,8 @@ camera-pose-estimation/
 │   └── dust3r/
 │
 └── results/
-    ├── runtimes.csv
-    ├── metrics.csv
+    ├── runtimes_<method>.csv
+    ├── metrics_<method>.csv
     ├── table1.csv
     ├── table1.tex
     └── figures/
