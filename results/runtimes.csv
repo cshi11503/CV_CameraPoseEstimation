@@ -1,6 +1,6 @@
 method,scene,stride,n,seconds,hardware
-openmvg,chess,1,20,30.543813,Colab CPU: Intel(R) Xeon(R) CPU @ 2.20GHz
-openmvg,chess,2,20,25.289359,Colab CPU: Intel(R) Xeon(R) CPU @ 2.20GHz
-openmvg,chess,5,20,17.271332,Colab CPU: Intel(R) Xeon(R) CPU @ 2.20GHz
-openmvg,chess,10,20,14.602970,Colab CPU: Intel(R) Xeon(R) CPU @ 2.20GHz
-openmvg,chess,20,20,14.046248,Colab CPU: Intel(R) Xeon(R) CPU @ 2.20GHz
+openmvg,chess,1,20,30.543813,NVIDIA L4 (cuda)
+openmvg,chess,2,20,25.289359,NVIDIA L4 (cuda)
+openmvg,chess,5,20,17.271332,NVIDIA L4 (cuda)
+openmvg,chess,10,20,14.602970,NVIDIA L4 (cuda)
+openmvg,chess,20,20,14.046248,NVIDIA L4 (cuda)
