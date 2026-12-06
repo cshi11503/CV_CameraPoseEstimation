@@ -11,6 +11,12 @@ camera-pose-estimation/
 ├── data/
 │   └── README.md
 │
+├── merge_guides/
+│   ├── README.md
+│   ├── VGGT.md
+│   ├── OpenMVG.md
+│   └── COLMAP.md
+│
 ├── methods/
 │   ├── colmap/
 │   │   └── run.py

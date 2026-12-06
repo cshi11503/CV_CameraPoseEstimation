@@ -89,6 +89,8 @@ Tests: `python -m pytest`.
 
 Each method has its own feature branch.
 Submit changes to main using pull requests.
+Each method commits only its own results files; Figures 1 to 4 and Table 1 are regenerated on `main` after a merge.
+Before opening a PR into `main`, follow your method's guide in [merge_guides/](merge_guides/README.md).
 
 ## Status
 
