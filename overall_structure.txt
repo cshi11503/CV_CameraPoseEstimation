@@ -2,6 +2,7 @@ camera-pose-estimation/
 │
 ├── README.md
 ├── requirements.txt
+├── pytest.ini
 ├── .gitignore
 │
 ├── configs/
@@ -26,7 +27,13 @@ camera-pose-estimation/
 ├── shared/
 │   ├── build_frame_list.py
 │   ├── pose_utils.py
-│   └── evaluate.py
+│   ├── evaluate.py
+│   └── plot_results.py
+│
+├── tests/
+│   ├── test_pose_utils.py
+│   ├── test_evaluate.py
+│   └── test_plot_results.py
 │
 ├── outputs/
 │   ├── colmap/
@@ -35,4 +42,8 @@ camera-pose-estimation/
 │   └── dust3r/
 │
 └── results/
-    └── runtimes.csv
+    ├── runtimes_<method>.csv
+    ├── metrics_<method>.csv
+    ├── table1.csv
+    ├── table1.tex
+    └── figures/

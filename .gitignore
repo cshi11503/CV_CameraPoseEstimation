@@ -8,6 +8,7 @@ venv/
 
 # Dataset
 data/7scenes/
+data/frame_lists/
 
 # Pretrained model weights
 *.pth
@@ -28,3 +29,9 @@ outputs/*
 .vscode/
 
 # Keep small final results tracked
+
+# Generated artifacts: only each method's pose files are tracked.
+# Git cannot re-include a file under an ignored directory, so the method directories are re-included first.
+!outputs/*/
+outputs/*/*
+!outputs/*/*.txt
