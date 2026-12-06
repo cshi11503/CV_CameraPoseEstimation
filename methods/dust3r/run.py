@@ -150,7 +150,7 @@ def main(argv=None):
         path = (Path(config["output"]["pose_directory"]) / "dust3r" /
                 run_filename("dust3r", dataset["scene"], dataset["sequence"], stride, len(frames)))
         write_tum(path, poses)
-        record_runtime(Path(config["output"]["results_directory"]) / "runtimes.csv",
+        record_runtime(Path(config["output"]["results_directory"]) / "runtimes_dust3r.csv",
                        ["dust3r", dataset["scene"], stride, len(frames), f"{seconds:.1f}", hardware])
         print(f"  wrote {len(poses)} poses to {path} ({seconds:.1f} s)")
     return 0

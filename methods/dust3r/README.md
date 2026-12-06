@@ -25,7 +25,7 @@ python -m methods.dust3r.run                              # every stride in conf
 python -m methods.dust3r.run --strides 1 --num-images 5   # smoke test
 ```
 
-Each run writes `outputs/dust3r/dust3r_<scene>_<seq>_s<stride>_n<N>.txt` and appends a row to `results/runtimes.csv`. The runtime covers image loading through pose extraction, not model loading.
+Each run writes `outputs/dust3r/dust3r_<scene>_<seq>_s<stride>_n<N>.txt` and appends a row to `results/runtimes_dust3r.csv`. The runtime covers image loading through pose extraction, not model loading.
 
 Settings: 512 px input (640x480 becomes 512x384, no crop); a complete scene graph, symmetrized; global alignment from a minimum spanning tree, 300 cosine-schedule iterations at learning rate 0.01; focal length and principal point fixed to the config's values scaled by 0.8 (420 px, (256, 192)).
 
@@ -33,7 +33,7 @@ On a machine without CUDA, CroCo prints "cannot find cuda-compiled version of Ro
 
 ## Results
 
-Chess seq-01, 20 images per run, one process per stride on a Colab NVIDIA L4 (PyTorch 2.14.1, CUDA 13.0), with DUSt3R at commit `4c24a6e` (CroCo `d7de070`). Strides 1 to 20 ran in one session, about 19 minutes in all; strides 30 and 40 ran in a later L4 session with the same software. Scored by `shared.evaluate`; every value is in `results/metrics.csv`, and figures are in `results/figures/`.
+Chess seq-01, 20 images per run, one process per stride on a Colab NVIDIA L4 (PyTorch 2.14.1, CUDA 13.0), with DUSt3R at commit `4c24a6e` (CroCo `d7de070`). Strides 1 to 20 ran in one session, about 19 minutes in all; strides 30 and 40 ran in a later L4 session with the same software. Scored by `shared.evaluate`; every value is in `results/metrics_dust3r.csv`, and figures are in `results/figures/`.
 
 | Stride | Translation, median (cm) | Rotation, median (°) | Recovery (%) | Within 5 cm and 5° (%) | Runtime (s) |
 |---:|---:|---:|---:|---:|---:|
