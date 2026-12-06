@@ -16,11 +16,9 @@ data/frame_lists/
 *.ckpt
 *.safetensors
 
-# Generated artifacts: only each method's pose files are tracked.
-# Git cannot re-include a file under an ignored directory, so the method directories are re-included first.
-outputs/**
-!outputs/*/
-!outputs/*/*.txt
+# Large generated artifacts
+outputs/*
+!outputs/.gitkeep
 
 # Intermediate reconstruction files
 *.bin
@@ -31,3 +29,9 @@ outputs/**
 .vscode/
 
 # Keep small final results tracked
+
+# Generated artifacts: only each method's pose files are tracked.
+# Git cannot re-include a file under an ignored directory, so the method directories are re-included first.
+!outputs/*/
+outputs/*/*
+!outputs/*/*.txt
