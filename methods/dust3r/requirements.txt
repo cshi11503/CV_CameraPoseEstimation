@@ -1,0 +1,10 @@
+# DUSt3R runner, on top of the root requirements.txt. CPU wheels for torch.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+roma
+einops
+huggingface-hub[torch]>=0.22
+tqdm
+opencv-python
+packaging

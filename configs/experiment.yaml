@@ -6,7 +6,7 @@ dataset:
   sequence: "seq-01"
 
 sampling:
-  strides: [1, 2, 5, 10, 20]
+  strides: [1, 2, 5, 10, 20, 30, 40]
   num_images: 20
   start_frame: 0
 
